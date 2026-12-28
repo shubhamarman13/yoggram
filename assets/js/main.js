@@ -10,7 +10,7 @@ const SITE = {
   corp: "Patanjali Yogpeeth, Maharishi‑Haridwar, National Highway‑58, Near Bahadrabad, Haridwar, Uttarakhand – 249405",
   web: "https://www.yoggram.divyayoga.com",
   // Google Apps Script web-app URL that saves booking enquiries to Google Sheets
-  sheetUrl: ""
+  sheetUrl: "https://script.google.com/macros/s/AKfycbxiqY-CAp6pxhep3OJBlbMU4AcCmy3xFF0fiwoZb0wERIGqMrCqbZVnyQbZQefnzA3s/exec"
 };
 
 const ICON = {
@@ -169,9 +169,8 @@ function initInteractions() {
 renderChrome();
 document.addEventListener("DOMContentLoaded", initInteractions);
 
-/* ---- Portfolio demo mode: keeps the design visible, switches real bookings off ---- */
+/* ---- Portfolio demo mode: keeps the design visible, labels the form as a test ---- */
 (() => {
-  SITE.sheetUrl = "";
   const meta = document.createElement("meta");
   meta.name = "robots"; meta.content = "noindex,nofollow";
   document.head.append(meta);
@@ -180,16 +179,37 @@ document.addEventListener("DOMContentLoaded", initInteractions);
     bar.id = "demoBar";
     bar.setAttribute("role", "note");
     bar.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#111;color:#fff;padding:10px 16px;font:600 14px/1.45 system-ui,sans-serif;text-align:center";
-    bar.innerHTML = 'Design demo by Shubham Arman. Not the official Yog Gram or Patanjali website. Bookings are off here. Official site: <a href="https://patanjaliwellness.com/" style="color:#ffd479;text-decoration:underline">patanjaliwellness.com</a>';
+    bar.innerHTML = 'Design demo by Shubham Arman. Not the official Yog Gram or Patanjali website. No real bookings here. Official site: <a href="https://patanjaliwellness.com/" style="color:#ffd479;text-decoration:underline">patanjaliwellness.com</a>';
     document.body.append(bar);
     const fit = () => { document.body.style.paddingBottom = bar.offsetHeight + "px"; };
     fit(); addEventListener("resize", fit);
   };
   document.body ? start() : document.addEventListener("DOMContentLoaded", start);
-  // Capture phase on window: runs before the page's own booking handler.
-  addEventListener("submit", e => {
-    if (e.target.id !== "bookForm") return;
-    e.preventDefault(); e.stopImmediatePropagation();
-    alert("यह सिर्फ़ डिज़ाइन डेमो है। यहाँ से कोई बुकिंग या जानकारी नहीं भेजी जाती।");
-  }, true);
+  document.addEventListener("DOMContentLoaded", () => {
+    const f = document.getElementById("bookForm");
+    if (!f) return;
+    const note = document.createElement("div");
+    note.style.cssText = "background:#fff3cd;color:#3d2f00;border:1px solid #e0b93f;border-radius:10px;padding:14px 16px;margin-bottom:22px;line-height:1.5";
+    note.innerHTML = '<b>Test form.</b> It shows how an entry is saved to a spreadsheet. No booking is made. Please use made-up details only, no real name, phone or health information.<br><button type="button" id="demoFill" style="margin-top:10px;padding:8px 14px;border:0;border-radius:6px;background:#111;color:#fff;font:inherit;cursor:pointer">Fill with test data</button>';
+    f.prepend(note);
+    const send = f.querySelector("button:not([type=button])");
+    if (send) send.textContent = "Send test entry";
+    document.getElementById("demoFill").addEventListener("click", () => {
+      const d = new Date(); d.setDate(d.getDate() + 14);
+      const v = { fName: "Test Entry", fPhone: "9999999999", fEmail: "test@example.com", fAge: "30", fCity: "Test City", fDate: d.toISOString().slice(0, 10), fDays: "7", fMsg: "Demo entry" };
+      for (const id in v) document.getElementById(id).value = v[id];
+      document.getElementById("fConcern").selectedIndex = 1;
+      document.getElementById("fRoom").selectedIndex = 1;
+      document.getElementById("fConsent").checked = true;
+      document.getElementById("fRoom").dispatchEvent(new Event("input"));
+    });
+    // The page's own success box promises a call back; say what really happened instead.
+    const modal = document.getElementById("okModal"), msg = document.getElementById("okText");
+    if (modal && msg) new MutationObserver(() => {
+      if (!modal.classList.contains("show") || msg.dataset.demo === "1") { if (!modal.classList.contains("show")) msg.dataset.demo = ""; return; }
+      msg.dataset.demo = "1";
+      msg.textContent = "Test entry sent to the spreadsheet. No booking was made.";
+      ["okWa", "okMail"].forEach(id => { const a = document.getElementById(id); if (a) a.style.display = "none"; });
+    }).observe(modal, { attributes: true, attributeFilter: ["class"] });
+  });
 })();
