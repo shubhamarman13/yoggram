@@ -10,7 +10,7 @@ const SITE = {
   corp: "Patanjali Yogpeeth, Maharishi‑Haridwar, National Highway‑58, Near Bahadrabad, Haridwar, Uttarakhand – 249405",
   web: "https://www.yoggram.divyayoga.com",
   // Google Apps Script web-app URL that saves booking enquiries to Google Sheets
-  sheetUrl: "https://script.google.com/macros/s/AKfycbxiqY-CAp6pxhep3OJBlbMU4AcCmy3xFF0fiwoZb0wERIGqMrCqbZVnyQbZQefnzA3s/exec"
+  sheetUrl: ""
 };
 
 const ICON = {
@@ -168,3 +168,28 @@ function initInteractions() {
 
 renderChrome();
 document.addEventListener("DOMContentLoaded", initInteractions);
+
+/* ---- Portfolio demo mode: keeps the design visible, switches real bookings off ---- */
+(() => {
+  SITE.sheetUrl = "";
+  const meta = document.createElement("meta");
+  meta.name = "robots"; meta.content = "noindex,nofollow";
+  document.head.append(meta);
+  const start = () => {
+    const bar = document.createElement("div");
+    bar.id = "demoBar";
+    bar.setAttribute("role", "note");
+    bar.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#111;color:#fff;padding:10px 16px;font:600 14px/1.45 system-ui,sans-serif;text-align:center";
+    bar.innerHTML = 'Design demo by Shubham Arman. Not the official Yog Gram or Patanjali website. Bookings are off here. Official site: <a href="https://patanjaliwellness.com/" style="color:#ffd479;text-decoration:underline">patanjaliwellness.com</a>';
+    document.body.append(bar);
+    const fit = () => { document.body.style.paddingBottom = bar.offsetHeight + "px"; };
+    fit(); addEventListener("resize", fit);
+  };
+  document.body ? start() : document.addEventListener("DOMContentLoaded", start);
+  // Capture phase on window: runs before the page's own booking handler.
+  addEventListener("submit", e => {
+    if (e.target.id !== "bookForm") return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    alert("यह सिर्फ़ डिज़ाइन डेमो है। यहाँ से कोई बुकिंग या जानकारी नहीं भेजी जाती।");
+  }, true);
+})();
